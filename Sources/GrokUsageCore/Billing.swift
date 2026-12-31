@@ -1,39 +1,81 @@
 import Foundation
 
-struct ProductShare: Codable, Equatable, Identifiable {
-    var name: String
-    var percent: Double
-    var id: String { name }
+public struct ProductShare: Codable, Equatable, Identifiable {
+    public var name: String
+    public var percent: Double
+    public var id: String { name }
+
+    public init(name: String, percent: Double) {
+        self.name = name
+        self.percent = percent
+    }
 }
 
-struct UsageSample: Codable, Equatable {
-    var at: Date
-    var usedPercent: Double
+public struct UsageSample: Codable, Equatable {
+    public var at: Date
+    public var usedPercent: Double
+
+    public init(at: Date, usedPercent: Double) {
+        self.at = at
+        self.usedPercent = usedPercent
+    }
 }
 
-struct UsageSnapshot: Codable, Equatable {
-    var fetchedAt: Date
-    var usedPercent: Double?
-    var periodStart: Date?
-    var periodEnd: Date?
-    var periodLabel: String
-    var products: [ProductShare]
-    var monthlyUsedCents: Int? = nil
-    var monthlyLimitCents: Int? = nil
-    var onDemandUsedCents: Int? = nil
-    var onDemandCapCents: Int? = nil
-    var samples: [UsageSample]
-    var grokBot: GrokBotMeter? = nil
-    var grokBotNote: String? = nil
-    var error: String? = nil
+public struct UsageSnapshot: Codable, Equatable {
+    public var fetchedAt: Date
+    public var usedPercent: Double?
+    public var periodStart: Date?
+    public var periodEnd: Date?
+    public var periodLabel: String
+    public var products: [ProductShare]
+    public var monthlyUsedCents: Int? = nil
+    public var monthlyLimitCents: Int? = nil
+    public var onDemandUsedCents: Int? = nil
+    public var onDemandCapCents: Int? = nil
+    public var samples: [UsageSample]
+    public var grokBot: GrokBotMeter? = nil
+    public var grokBotNote: String? = nil
+    public var error: String? = nil
 
-    var hasReading: Bool {
+    public init(
+        fetchedAt: Date,
+        usedPercent: Double?,
+        periodStart: Date?,
+        periodEnd: Date?,
+        periodLabel: String,
+        products: [ProductShare],
+        monthlyUsedCents: Int? = nil,
+        monthlyLimitCents: Int? = nil,
+        onDemandUsedCents: Int? = nil,
+        onDemandCapCents: Int? = nil,
+        samples: [UsageSample],
+        grokBot: GrokBotMeter? = nil,
+        grokBotNote: String? = nil,
+        error: String? = nil
+    ) {
+        self.fetchedAt = fetchedAt
+        self.usedPercent = usedPercent
+        self.periodStart = periodStart
+        self.periodEnd = periodEnd
+        self.periodLabel = periodLabel
+        self.products = products
+        self.monthlyUsedCents = monthlyUsedCents
+        self.monthlyLimitCents = monthlyLimitCents
+        self.onDemandUsedCents = onDemandUsedCents
+        self.onDemandCapCents = onDemandCapCents
+        self.samples = samples
+        self.grokBot = grokBot
+        self.grokBotNote = grokBotNote
+        self.error = error
+    }
+
+    public var hasReading: Bool {
         usedPercent != nil && periodStart != nil && periodEnd != nil
     }
 
-    static let previewNow = GrokDate.parse("2026-12-18T16:50:00Z") ?? Date(timeIntervalSince1970: 1_797_595_800)
+    public static let previewNow = GrokDate.parse("2026-12-18T16:50:00Z") ?? Date(timeIntervalSince1970: 1_797_595_800)
 
-    static let preview = UsageSnapshot(
+    public static let preview = UsageSnapshot(
         fetchedAt: previewNow,
         usedPercent: 62,
         periodStart: GrokDate.parse("2026-12-12T15:46:00Z"),
@@ -71,7 +113,7 @@ struct UsageSnapshot: Codable, Equatable {
         error: nil
     )
 
-    static let signedOut = UsageSnapshot(
+    public static let signedOut = UsageSnapshot(
         fetchedAt: Date(timeIntervalSince1970: 0),
         usedPercent: nil,
         periodStart: nil,
@@ -86,7 +128,7 @@ struct UsageSnapshot: Codable, Equatable {
         error: "Run grok login in Terminal. This app reads ~/.grok/auth.json on this Mac."
     )
 
-    func incorporating(_ previous: UsageSnapshot?) -> UsageSnapshot {
+    public func incorporating(_ previous: UsageSnapshot?) -> UsageSnapshot {
         var next = self
         let start = periodStart
         let end = periodEnd
@@ -115,15 +157,15 @@ struct UsageSnapshot: Codable, Equatable {
     }
 }
 
-enum UsageFormat {
-    static func percent(_ value: Double) -> String {
+public enum UsageFormat {
+    public static func percent(_ value: Double) -> String {
         if abs(value - value.rounded()) < 0.05 {
             return "\(Int(value.rounded()))%"
         }
         return String(format: "%.1f%%", value)
     }
 
-    static func dollars(cents: Int) -> String {
+    public static func dollars(cents: Int) -> String {
         if cents % 100 == 0 {
             return "$\(cents / 100)"
         }
@@ -131,14 +173,14 @@ enum UsageFormat {
     }
 }
 
-enum BillingDecode {
-    static func snapshot(credits data: Data, monthly monthlyData: Data?, now: Date) throws -> UsageSnapshot {
+public enum BillingDecode {
+    public static func snapshot(credits data: Data, monthly monthlyData: Data?, now: Date) throws -> UsageSnapshot {
         let credits = try config(from: data)
         let monthly = try monthlyData.map { try config(from: $0) }
         return snapshot(credits: credits, monthly: monthly, now: now)
     }
 
-    static func snapshot(credits: BillingConfig, monthly: BillingConfig?, now: Date) -> UsageSnapshot {
+    public static func snapshot(credits: BillingConfig, monthly: BillingConfig?, now: Date) -> UsageSnapshot {
         let period = credits.currentPeriod
         let start = period?.start.flatMap(GrokDate.parse)
             ?? credits.billingPeriodStart.flatMap(GrokDate.parse)
@@ -185,7 +227,7 @@ enum BillingDecode {
         )
     }
 
-    static func productLabel(_ raw: String) -> String {
+    public static func productLabel(_ raw: String) -> String {
         let folded = raw.uppercased().replacingOccurrences(of: "-", with: "_")
         if folded.contains("APPBUILDER") || folded.contains("APP_BUILDER") { return "App Builder" }
         if folded.contains("IMAGINE") { return "Imagine" }
@@ -202,7 +244,7 @@ enum BillingDecode {
         return cleaned.isEmpty ? raw : cleaned.capitalized
     }
 
-    static let alwaysShown = ["Build", "Chat", "API", "Imagine", "Tasks", "App Builder"]
+    public static let alwaysShown = ["Build", "Chat", "API", "Imagine", "Tasks", "App Builder"]
 
     private static func productShares(_ products: [BillingProduct]) -> [ProductShare] {
         var buckets = Dictionary(uniqueKeysWithValues: alwaysShown.map { ($0, 0.0) })
@@ -255,41 +297,41 @@ enum BillingDecode {
     }
 }
 
-struct BillingEnvelope: Decodable {
-    var config: BillingConfig?
+public struct BillingEnvelope: Decodable {
+    public var config: BillingConfig?
 }
 
-struct BillingConfig: Decodable {
-    var creditUsagePercent: Double?
-    var currentPeriod: BillingPeriod?
-    var productUsage: [BillingProduct]?
-    var monthlyLimit: CentValue?
-    var used: CentValue?
-    var onDemandCap: CentValue?
-    var onDemandUsed: CentValue?
-    var billingPeriodStart: String?
-    var billingPeriodEnd: String?
+public struct BillingConfig: Decodable {
+    public var creditUsagePercent: Double?
+    public var currentPeriod: BillingPeriod?
+    public var productUsage: [BillingProduct]?
+    public var monthlyLimit: CentValue?
+    public var used: CentValue?
+    public var onDemandCap: CentValue?
+    public var onDemandUsed: CentValue?
+    public var billingPeriodStart: String?
+    public var billingPeriodEnd: String?
 }
 
-struct BillingPeriod: Decodable {
-    var type: String?
-    var start: String?
-    var end: String?
+public struct BillingPeriod: Decodable {
+    public var type: String?
+    public var start: String?
+    public var end: String?
 }
 
-struct BillingProduct: Decodable {
-    var product: String
-    var usagePercent: Double?
+public struct BillingProduct: Decodable {
+    public var product: String
+    public var usagePercent: Double?
 }
 
-struct CentValue: Decodable {
-    var cents: Int
+public struct CentValue: Decodable {
+    public var cents: Int
 
     private enum CodingKeys: String, CodingKey {
         case val
     }
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         if let int = try? container.decode(Int.self, forKey: .val) {
             cents = int

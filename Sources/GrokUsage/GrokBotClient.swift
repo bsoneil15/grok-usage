@@ -1,5 +1,7 @@
+#if os(macOS)
 import CommonCrypto
 import Foundation
+import GrokUsageCore
 import Security
 
 struct GrokBotLoad {
@@ -137,3 +139,4 @@ enum GrokBotClient {
         return text
     }
 }
+#endif

@@ -1,9 +1,11 @@
+#if os(macOS)
 import AppKit
+import GrokUsageCore
 import SwiftUI
-import WidgetKit
 
 @main
 struct GrokUsageApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = UsageModel()
 
     var body: some Scene {
@@ -17,17 +19,18 @@ struct GrokUsageApp: App {
     }
 }
 
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+    }
+}
+
 struct MenuPanel: View {
     @ObservedObject var model: UsageModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             UsageChrome(snapshot: model.snapshot, now: model.displayNow, layout: .panel)
-            if !model.appGroupAvailable {
-                Text("The widget cannot see this yet. Set the App Group \(SnapshotStore.appGroupID) on both targets and sign them with your team.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
             Text(model.updatedLine)
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
@@ -53,7 +56,6 @@ struct MenuPanel: View {
 @MainActor
 final class UsageModel: ObservableObject {
     @Published private(set) var snapshot: UsageSnapshot
-    @Published private(set) var appGroupAvailable: Bool
     @Published private(set) var isRefreshing = false
     @Published private(set) var displayNow = Date()
 
@@ -61,7 +63,6 @@ final class UsageModel: ObservableObject {
     private var lastRefresh = Date.distantPast
 
     init() {
-        appGroupAvailable = SnapshotStore.appGroupURL() != nil
         snapshot = SnapshotStore.load() ?? .signedOut
         loop = Task { [weak self] in
             await self?.run()
@@ -99,9 +100,7 @@ final class UsageModel: ObservableObject {
             var fresh = try await BillingClient.fetch(credential: credential, now: now)
             fresh.grokBot = bot.meter
             fresh.grokBotNote = bot.note
-            let stored = apply(fresh, now: now)
-            snapshot = stored
-            WidgetCenter.shared.reloadAllTimelines()
+            snapshot = apply(fresh, now: now)
         } catch {
             var kept = snapshot.hasReading ? snapshot : .signedOut
             kept.error = error.localizedDescription
@@ -111,7 +110,6 @@ final class UsageModel: ObservableObject {
             snapshot = kept
             if snapshot.hasReading || snapshot.grokBot != nil {
                 try? SnapshotStore.save(snapshot)
-                WidgetCenter.shared.reloadAllTimelines()
             }
         }
     }
@@ -140,3 +138,4 @@ final class UsageModel: ObservableObject {
         }
     }
 }
+#endif
