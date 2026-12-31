@@ -1,4 +1,5 @@
 import XCTest
+@testable import GrokUsageCore
 
 final class UsageTests: XCTestCase {
     private let weekStart = GrokDate.parse("2026-12-12T15:46:00Z")!

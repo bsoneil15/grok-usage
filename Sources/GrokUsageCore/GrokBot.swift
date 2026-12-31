@@ -1,21 +1,35 @@
 import Foundation
 
-struct GrokBotMeter: Codable, Equatable {
-    var usedPercent: Double
-    var periodStart: Date?
-    var periodEnd: Date?
-    var planLabel: String
-    var onDemandEnabled: Bool
+public struct GrokBotMeter: Codable, Equatable {
+    public var usedPercent: Double
+    public var periodStart: Date?
+    public var periodEnd: Date?
+    public var planLabel: String
+    public var onDemandEnabled: Bool
+
+    public init(
+        usedPercent: Double,
+        periodStart: Date?,
+        periodEnd: Date?,
+        planLabel: String,
+        onDemandEnabled: Bool
+    ) {
+        self.usedPercent = usedPercent
+        self.periodStart = periodStart
+        self.periodEnd = periodEnd
+        self.planLabel = planLabel
+        self.onDemandEnabled = onDemandEnabled
+    }
 }
 
-enum GrokBotError: Error, Equatable {
+public enum GrokBotError: Error, Equatable {
     case signedOut
     case locked
     case unreadable
 }
 
-enum GrokBotSecrets {
-    static func accessTokenField(from data: Data) throws -> String {
+public enum GrokBotSecrets {
+    public static func accessTokenField(from data: Data) throws -> String {
         let root = try JSONSerialization.jsonObject(with: data)
         guard let dict = root as? [String: Any] else { throw GrokBotError.unreadable }
         let accounts = try accountsObject(dict["cursor-accounts"])
@@ -40,8 +54,8 @@ enum GrokBotSecrets {
     }
 }
 
-enum GrokBotDecode {
-    static func meter(from data: Data) -> GrokBotMeter? {
+public enum GrokBotDecode {
+    public static func meter(from data: Data) -> GrokBotMeter? {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return nil
         }
@@ -63,7 +77,7 @@ enum GrokBotDecode {
         )
     }
 
-    static func number(_ value: Any?) -> Double? {
+    public static func number(_ value: Any?) -> Double? {
         if let value = value as? Double { return value }
         if let value = value as? Int { return Double(value) }
         if let value = value as? NSNumber { return value.doubleValue }

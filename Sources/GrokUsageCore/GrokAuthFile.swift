@@ -1,17 +1,23 @@
 import Foundation
 
-struct GrokCredential: Equatable {
-    var token: String
-    var userId: String
-    var scope: String
+public struct GrokCredential: Equatable {
+    public var token: String
+    public var userId: String
+    public var scope: String
+
+    public init(token: String, userId: String, scope: String) {
+        self.token = token
+        self.userId = userId
+        self.scope = scope
+    }
 }
 
-enum GrokAuthFile {
-    static let preferredScope = "https://auth.x.ai::b1a00492-073a-47ea-816f-4c329264a828"
-    static let legacyScope = "https://accounts.x.ai/sign-in"
-    static let apiKeyScope = "xai::api_key"
+public enum GrokAuthFile {
+    public static let preferredScope = "https://auth.x.ai::b1a00492-073a-47ea-816f-4c329264a828"
+    public static let legacyScope = "https://accounts.x.ai/sign-in"
+    public static let apiKeyScope = "xai::api_key"
 
-    static func defaultURL() -> URL {
+    public static func defaultURL() -> URL {
         let env = ProcessInfo.processInfo.environment
         if let override = env["GROK_AUTH_PATH"], !override.isEmpty {
             return URL(fileURLWithPath: override)
@@ -23,7 +29,7 @@ enum GrokAuthFile {
         return home.appendingPathComponent(".grok/auth.json")
     }
 
-    static func load(from url: URL = defaultURL(), now: Date = Date()) throws -> GrokCredential {
+    public static func load(from url: URL = defaultURL(), now: Date = Date()) throws -> GrokCredential {
         let data: Data
         do {
             data = try Data(contentsOf: url)
@@ -39,7 +45,7 @@ enum GrokAuthFile {
         }
     }
 
-    static func credential(from data: Data, now: Date = Date()) throws -> GrokCredential {
+    public static func credential(from data: Data, now: Date = Date()) throws -> GrokCredential {
         let root = try JSONSerialization.jsonObject(with: data)
         guard let map = root as? [String: Any] else {
             throw GrokAuthError.unreadable("auth.json")
@@ -87,12 +93,12 @@ enum GrokAuthFile {
     }
 }
 
-enum GrokAuthError: Error, Equatable, LocalizedError {
+public enum GrokAuthError: Error, Equatable, LocalizedError {
     case missing(String)
     case unreadable(String)
     case expired
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .missing(let path):
             return "No Grok login at \(path). Run grok login in Terminal."

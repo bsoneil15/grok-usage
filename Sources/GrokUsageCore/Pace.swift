@@ -1,6 +1,6 @@
 import Foundation
 
-enum PaceStatus: String, Equatable {
+public enum PaceStatus: String, Equatable {
     case ahead
     case even
     case behind
@@ -9,18 +9,18 @@ enum PaceStatus: String, Equatable {
     case ended
 }
 
-struct PaceReading: Equatable {
-    var status: PaceStatus
-    var usedPercent: Double
-    var elapsedPercent: Double
-    var deltaPoints: Double
-    var projectedEndPercent: Double?
-    var hoursUntilReset: Double
-    var hoursUntilCap: Double?
-    var pointsLabel: String
-    var summary: String
+public struct PaceReading: Equatable {
+    public var status: PaceStatus
+    public var usedPercent: Double
+    public var elapsedPercent: Double
+    public var deltaPoints: Double
+    public var projectedEndPercent: Double?
+    public var hoursUntilReset: Double
+    public var hoursUntilCap: Double?
+    public var pointsLabel: String
+    public var summary: String
 
-    var paceColorName: String {
+    public var paceColorName: String {
         switch status {
         case .behind:
             return "behind"
@@ -34,11 +34,11 @@ struct PaceReading: Equatable {
     }
 }
 
-enum Pace {
-    static let evenThresholdPoints = 2.0
-    static let warmupElapsedPercent = 1.0
+public enum Pace {
+    public static let evenThresholdPoints = 2.0
+    public static let warmupElapsedPercent = 1.0
 
-    static func reading(usedPercent: Double, periodStart: Date, periodEnd: Date, now: Date) -> PaceReading {
+    public static func reading(usedPercent: Double, periodStart: Date, periodEnd: Date, now: Date) -> PaceReading {
         let duration = periodEnd.timeIntervalSince(periodStart)
         let hoursUntilReset = max(0, periodEnd.timeIntervalSince(now) / 3600)
         guard duration > 0 else {
@@ -166,14 +166,14 @@ enum Pace {
         )
     }
 
-    static func resetCountdown(_ hours: Double) -> String {
+    public static func resetCountdown(_ hours: Double) -> String {
         let rounded = Int(hours.rounded())
         if rounded < 1 { return "Resets in under an hour" }
         if rounded == 1 { return "Resets in 1 hour" }
         return "Resets in \(rounded) hours"
     }
 
-    static func resetClock(_ date: Date, timeZone: TimeZone) -> String {
+    public static func resetClock(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone

@@ -1,3 +1,5 @@
+#if os(macOS)
+import GrokUsageCore
 import SwiftUI
 
 enum UsageLayout {
@@ -387,3 +389,4 @@ struct PaceSparkline: View {
         height - CGFloat(min(max(percent, 0), 100) / 100) * height
     }
 }
+#endif

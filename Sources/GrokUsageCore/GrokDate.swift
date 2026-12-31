@@ -1,7 +1,7 @@
 import Foundation
 
-enum GrokDate {
-    static func parse(_ value: String) -> Date? {
+public enum GrokDate {
+    public static func parse(_ value: String) -> Date? {
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         if let date = fractional.date(from: value) {

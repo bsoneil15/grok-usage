@@ -1,4 +1,6 @@
+#if os(macOS)
 import Foundation
+import GrokUsageCore
 
 enum BillingClient {
     static let creditsURL = URL(string: "https://cli-chat-proxy.grok.com/v1/billing?format=credits")!
@@ -63,3 +65,4 @@ enum BillingClientError: Error, LocalizedError {
         }
     }
 }
+#endif
